@@ -1,0 +1,58 @@
+DATA DICTIONARY — ApexPlanet Sales Dataset
+==========================================
+ApexPlanet Data Analytics Internship | Task 1
+
+ORIGINAL COLUMNS (Raw Dataset)
+──────────────────────────────────────────────────────────────────────────────
+Column                  | Type    | Description
+──────────────────────────────────────────────────────────────────────────────
+transaction_id          | string  | Unique identifier for each transaction (TXN00001 format)
+customer_id             | string  | Customer identifier — may repeat (CUST0001 format)
+customer_name           | string  | Full name of the customer (First Last)
+date_of_birth           | date    | Customer's date of birth (YYYY-MM-DD) — used to derive age
+email                   | string  | Customer email address — 3.9% missing in raw data
+region                  | string  | Geographic sales region: North/South/East/West/Central
+product_id              | string  | Unique product identifier (PRD001 format)
+product_name            | string  | Name of the product sold
+category                | string  | Product category: Electronics/Clothing/Books/Home & Garden/Sports/Toys/Food & Beverage
+quantity                | integer | Number of units purchased in transaction (1–10)
+unit_price              | float   | Price per unit in INR (₹) — 2.9% missing; outliers injected
+discount_pct            | integer | Discount percentage applied: 0/5/10/15/20/25
+payment_method          | string  | Payment method: Credit Card/Debit Card/PayPal/Cash/Bank Transfer
+transaction_date        | date    | Date of transaction — mixed formats in raw data (YYYY-MM-DD, DD/MM/YYYY)
+customer_satisfaction   | float   | Post-purchase satisfaction score (1–5); 32% missing
+marketing_channel       | string  | Acquisition channel: Organic/Paid Search/Social Media/Email/Referral; 17.8% missing
+total_revenue           | float   | Gross revenue = quantity × unit_price × (1 - discount_pct/100)
+
+ENGINEERED COLUMNS (Added During Cleaning)
+──────────────────────────────────────────────────────────────────────────────
+Column                  | Type    | Source / Formula
+──────────────────────────────────────────────────────────────────────────────
+customer_age            | integer | (today - date_of_birth) / 365.25
+age_group               | string  | Age-based bucket: Gen Z (18-24) / Millennial (25-34) / Gen X Early (35-44) / Gen X Late (45-54) / Boomer (55+)
+txn_year                | integer | Year extracted from transaction_date
+txn_month               | integer | Month (1–12) extracted from transaction_date
+txn_quarter             | integer | Quarter (1–4) derived from transaction_date
+txn_month_name          | string  | Abbreviated month name (Jan, Feb, …)
+txn_day_of_week         | string  | Day name (Monday, Tuesday, …)
+revenue_tier            | string  | Low (<₹50) / Mid (₹50–200) / High (₹200–500) / Premium (>₹500)
+discount_applied        | integer | Binary flag: 1 if discount_pct > 0, else 0
+
+DATA QUALITY ISSUES FOUND IN RAW DATA
+──────────────────────────────────────────────────────────────────────────────
+Issue                           | Count | Resolution
+──────────────────────────────────────────────────────────────────────────────
+Duplicate rows                  | 24    | Removed (drop_duplicates)
+Missing emails                  | 40    | Filled with 'unknown@noemail.com'
+Missing unit_price              | 30    | Imputed with category-level median
+Missing customer_satisfaction   | 330   | Imputed with global median (3.0)
+Missing marketing_channel       | 183   | Filled with 'Unknown' category
+Mixed date formats (txn_date)   | 50    | Standardised to YYYY-MM-DD
+Unit price outliers (>₹3K)      | 10    | Capped at 99th percentile (₹1,186.97)
+
+FINAL CLEANED DATASET SUMMARY
+──────────────────────────────────────────────────────────────────────────────
+Rows      : 1,001
+Columns   : 26
+Date Range: 2023-01-01 to 2025-05-28
+File      : cleaned_sales_data.csv
